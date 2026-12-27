@@ -42,7 +42,7 @@ export default function Loader({ image = '/assets/img/hero.jpg' }: { image?: str
           </div>
           <div className="lz__foot">
             <span className="lz__hint">Loading</span>
-            <span className="lz__bar" aria-hidden="true"><b id="loaderFill"></b></span>
+            <span className="lz__bar" aria-hidden="true"><b id="loaderFill" suppressHydrationWarning></b></span>
             <span className="lz__hint">Est. Chicago</span>
           </div>
         </div>

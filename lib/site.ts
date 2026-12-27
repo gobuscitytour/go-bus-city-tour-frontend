@@ -45,6 +45,7 @@ export type Anchors = readonly string[];
 export const ANCHORS = {
   home: ['home', 'fleet', 'where', 'charter', 'tour', 'about', 'quote', 'reviews', 'faq'],
   services: ['charter', 'quote'],
+  pricing: ['rates', 'quote'],
   service: ['service', 'quote'],
   about: ['about', 'where', 'reviews'],
   contact: ['contact', 'faq'],

@@ -38,6 +38,7 @@ export default function Footer({ settings, anchors, menu }: { settings: Settings
             <h3>Explore</h3>
             <ul>
               <li><a href={href(anchors, 'fleet')}>Trip options</a></li>
+              <li><a href="/pricing">Pricing</a></li>
               <li><a href={href(anchors, 'where')}>Where we drive</a></li>
               <li hidden><a href={href(anchors, 'tour')}>Chicago City Tour</a></li>
               <li><a href="/about">About us</a></li>

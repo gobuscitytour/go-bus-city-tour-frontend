@@ -7,17 +7,24 @@
 if(window.__gbSite)return;window.__gbSite=true;
 document.documentElement.classList.add('js');
 
-// Nav: mobile menu + services dropdown
+// Nav: mobile menu + dropdowns (Services, About Us)
 const nav=document.getElementById('nav'),toggle=document.querySelector('.nav__toggle'),menu=document.getElementById('menu');
-const drop=document.querySelector('.nav__drop'),dropBtn=drop.querySelector('button');
+const drops=[...document.querySelectorAll('.nav__drop')];
+const setDrop=(d,o)=>{d.classList.toggle('open',o);d.firstElementChild.setAttribute('aria-expanded',o);};
 const closeMenu=()=>{nav.classList.remove('menu-open');toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Open menu');};
-const closeDrop=()=>{drop.classList.remove('open');dropBtn.setAttribute('aria-expanded','false');};
+const closeDrop=()=>drops.forEach(d=>setDrop(d,false));
 toggle.addEventListener('click',()=>{const o=nav.classList.toggle('menu-open');if(o)closeDrop();toggle.setAttribute('aria-expanded',o);toggle.setAttribute('aria-label',o?'Close menu':'Open menu');});
-dropBtn.addEventListener('click',e=>{e.stopPropagation();const o=drop.classList.toggle('open');dropBtn.setAttribute('aria-expanded',o);});
-if(matchMedia('(hover:hover) and (min-width:1101px)').matches){
-  drop.addEventListener('mouseenter',()=>{drop.classList.add('open');dropBtn.setAttribute('aria-expanded','true');});
-  drop.addEventListener('mouseleave',closeDrop);
-}
+const hoverNav=matchMedia('(hover:hover) and (min-width:1101px)');
+drops.forEach(d=>{
+  const top=d.firstElementChild,flip=()=>{const o=!d.classList.contains('open');closeDrop();setDrop(d,o);};
+  // Mouse: hover opens, a click follows the link. Touch and mobile menu: a tap opens or closes.
+  top.addEventListener('click',e=>{if(hoverNav.matches)return;e.preventDefault();e.stopImmediatePropagation();flip();});
+  // Keyboard: arrow down or space opens, Enter follows the link
+  top.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key===' '){e.preventDefault();flip();}});
+  d.addEventListener('mouseenter',()=>{if(hoverNav.matches){closeDrop();setDrop(d,true);}});
+  d.addEventListener('mouseleave',()=>{if(hoverNav.matches)setDrop(d,false);});
+  d.addEventListener('focusout',e=>{if(hoverNav.matches&&e.relatedTarget&&!d.contains(e.relatedTarget))setDrop(d,false);});
+});
 document.querySelectorAll('#menu a').forEach(a=>a.addEventListener('click',()=>{closeMenu();closeDrop();}));
 document.addEventListener('click',e=>{if(!nav.contains(e.target)){closeMenu();closeDrop();}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();closeDrop();}});
@@ -27,7 +34,7 @@ const onScroll=()=>nav.classList.toggle('scrolled',scrollY>30);onScroll();addEve
 // Highlight the nav link for the section in view
 const navLinks=[...document.querySelectorAll('#menu > li > a')];
 // On the other pages the current page's tab stays highlighted, like Home on the home page
-const here=navLinks.find(a=>a.getAttribute('aria-current')==='page');
+const here=navLinks.find(a=>a.hasAttribute('aria-current'));
 if(here)here.classList.add('active');
 else if('IntersectionObserver' in window){
   const so=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)navLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+en.target.id));}),{rootMargin:'-45% 0px -50% 0px'});

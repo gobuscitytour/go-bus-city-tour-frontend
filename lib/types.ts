@@ -29,6 +29,9 @@ export interface Settings extends Doc {
   heroLead: string;
   serviceStrip: string[];
   counties?: string[];
+  /** Text on the /pricing page. */
+  pricingLead?: string;
+  pricingNotes?: { title: string; text: string }[];
   social: Partial<Record<'instagram' | 'facebook' | 'tiktok' | 'youtube' | 'linkedin' | 'x', string>>;
 }
 
@@ -58,6 +61,16 @@ export interface TripOption extends Doc {
   bestFor: string[];
   quoteValue: string;
   image: ImageRef;
+  order: number;
+  published: boolean;
+}
+
+/** One price card on /pricing. */
+export interface Pricing extends Doc {
+  name: string;
+  seats: string;
+  description: string;
+  rates: { label: string; price: string }[];
   order: number;
   published: boolean;
 }

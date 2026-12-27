@@ -1,4 +1,4 @@
-import type { AreasPayload, Faq, Post, Review, Service, Settings, TripOption } from './types';
+import type { AreasPayload, Faq, Post, Pricing, Review, Service, Settings, TripOption } from './types';
 
 import defaultSettings from '@/data/default-settings.json';
 
@@ -19,8 +19,8 @@ const REVALIDATE = 3600;
 // Builds wait longer: a sleeping backend may need a moment to start.
 const TIMEOUT_MS = process.env.NEXT_PHASE === 'phase-production-build' && !NO_BACKEND_YET ? 25000 : 6000;
 
-export type CacheTag = 'settings' | 'services' | 'trip-options' | 'faqs' | 'areas' | 'reviews' | 'posts';
-export const CACHE_TAGS: CacheTag[] = ['settings', 'services', 'trip-options', 'faqs', 'areas', 'reviews', 'posts'];
+export type CacheTag = 'settings' | 'services' | 'trip-options' | 'faqs' | 'areas' | 'reviews' | 'posts' | 'pricing';
+export const CACHE_TAGS: CacheTag[] = ['settings', 'services', 'trip-options', 'faqs', 'areas', 'reviews', 'posts', 'pricing'];
 
 class NotFound extends Error {}
 const warned = new Set<string>();
@@ -79,6 +79,8 @@ export const getFaqs = (category?: string) =>
 export const getAreas = () => get<AreasPayload>('/areas', 'areas', { areas: [], counties: [] });
 
 export const getReviews = () => get<Review[]>('/reviews', 'reviews', []);
+
+export const getPricing = () => get<Pricing[]>('/pricing', 'pricing', []);
 
 /** Post list (newest first, without body). */
 export const getPosts = (limit = 100) => get<Post[]>(`/posts?page=1&limit=${limit}`, 'posts', []);
