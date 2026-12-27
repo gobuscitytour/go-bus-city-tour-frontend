@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import type { Service } from '@/lib/types';
-import { type Anchors, href, unsplash } from '@/lib/site';
+import { type Anchors, href, plainImage, unsplash } from '@/lib/site';
 import { RedBtn } from './icons';
 
 export const CARD_SIZES = '(max-width:640px) 92vw, (max-width:1000px) 46vw, 31vw';
@@ -19,7 +19,7 @@ export function EvCard(props: {
     <article className="ev__card">
       <div className="ev__pic">
         <span className="ev__ph">
-          <Image src={unsplash(img, 2400)} alt={alt} width={1600} height={1067} sizes={CARD_SIZES} style={{ '--fp': focus } as React.CSSProperties} />
+          <Image src={unsplash(img, 2400)} unoptimized={plainImage(img)} alt={alt} width={1600} height={1067} sizes={CARD_SIZES} style={{ '--fp': focus } as React.CSSProperties} />
         </span>
         <p className="ev__notch">
           <span className="ev__say">
@@ -49,6 +49,7 @@ export function ServiceCard({ s, quote }: { s: Service; quote: string }) {
 export default function ServicesGrid({ services, anchors, variant }: { services: Service[]; anchors: Anchors; variant: 'home' | 'all' }) {
   const quote = href(anchors, 'quote');
   const home = variant === 'home';
+  if (home && !services.length) return null;
   return (
     <section className={home ? 'section section--join' : 'section'} id="charter" aria-labelledby="svc-title">
       <div className="wrap">
@@ -61,6 +62,7 @@ export default function ServicesGrid({ services, anchors, variant }: { services:
         <div className={home ? 'ev' : 'ev is-open'} id="evGrid">
           {services.map((s) => <ServiceCard key={s.slug} s={s} quote={quote} />)}
         </div>
+        {services.length ? null : <p className="lead">Our services list is being updated. Call us or request a quote and we&apos;ll help you right away.</p>}
         {home ? <div className="ev__more"><RedBtn href="/services">See all services</RedBtn></div> : null}
       </div>
     </section>

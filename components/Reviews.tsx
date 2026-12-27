@@ -1,11 +1,12 @@
 import Image from 'next/image';
 import type { Review } from '@/lib/types';
-import { inlineHtml, pad2, unsplash } from '@/lib/site';
+import { inlineHtml, pad2, plainImage, unsplash } from '@/lib/site';
 import { Avatars } from './icons';
 
 /* Reviews carousel (auto-advance + arrows in site.js). The first slide is visible, the rest hidden. */
 export default function Reviews({ reviews }: { reviews: Review[] }) {
   const n = reviews.length;
+  if (!n) return null;
   return (
     <section className="section section--join reviews" id="reviews" aria-labelledby="tst-title">
       <div className="reviews__panel">
@@ -34,6 +35,7 @@ export default function Reviews({ reviews }: { reviews: Review[] }) {
                   <div className="cx__pic">
                     <Image
                       src={unsplash(r.image.src, 2400)}
+                      unoptimized={plainImage(r.image.src)}
                       alt={r.image.alt}
                       width={1600}
                       height={1067}

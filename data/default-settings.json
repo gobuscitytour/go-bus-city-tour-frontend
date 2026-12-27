@@ -10,15 +10,7 @@
   "passengerRange": "25 to 56",
   "heroTitle": "Charter buses for <em>every group</em> in Chicago.",
   "heroLead": "Modern coaches and professional drivers for groups of 25 to 56. One clear price, no surprises.",
-  "serviceStrip": [
-    "Corporate shuttles",
-    "Wedding guest shuttles",
-    "O'Hare & Midway transfers",
-    "School field trips",
-    "Team & fan travel",
-    "Private Chicago tours",
-    "Hourly charters"
-  ],
+  "serviceStrip": [],
   "social": {
     "instagram": "",
     "facebook": "",
@@ -26,13 +18,5 @@
     "youtube": "",
     "linkedin": "",
     "x": ""
-  },
-  "counties": [
-    "Cook",
-    "DuPage",
-    "Lake",
-    "Will",
-    "Kane",
-    "McHenry"
-  ]
+  }
 }

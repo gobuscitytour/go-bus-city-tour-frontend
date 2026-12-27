@@ -114,9 +114,9 @@ export function homeGraph(s: Settings, faqs: Faq[], counties: string[], serviceN
       publisher: { '@id': `${SITE_URL}/#business` },
       inLanguage: 'en-US',
     },
-    {
+    ...(faqs.length ? [{
       '@type': 'FAQPage',
       mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.answer } })),
-    },
+    }] : []),
   ]);
 }

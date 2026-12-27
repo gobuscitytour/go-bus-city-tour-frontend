@@ -20,8 +20,9 @@ npm run build && npm start
 | `NEXT_PUBLIC_API_URL` | browser | where the forms POST (`/quotes`, `/contact`) |
 | `REVALIDATE_SECRET` | server | must equal the backend's `REVALIDATE_SECRET` |
 
-The backend does not need to be running to build: if the API is unreachable, `lib/api.ts` logs a
-warning and uses the bundled copy of `tools/seed` in `data/fallback/`.
+MongoDB is the only source of content; this app keeps no copy of it. While `API_URL` is missing or
+localhost and nothing answers there, the site still builds but content sections stay hidden. Once
+`API_URL` is a real address, a build stops if the API is down, so an outage never publishes an empty site.
 
 ## Routes
 
@@ -48,9 +49,9 @@ app/            routes, layout (fonts, <head>), globals.css (the static site's <
 components/     Shell (loader + header + main + footer), Loader, Header, Footer, Hero, HeroQuoteCard,
                 PageHero, ServiceStrip, TripOptions, Areas, ServicesGrid, Ride, Tour, About,
                 QuoteSection, Reviews, Faq, ContactCard, BlogList, PostBody, JsonLd, SiteScripts, icons
-lib/api.ts      the only place that talks to the backend (typed, cached, tagged, with fallback)
+lib/api.ts      the only place that talks to the backend (typed, cached, tagged)
 lib/types.ts    API types;  lib/site.ts helpers (URLs, anchors);  lib/seo.ts metadata + JSON-LD
-data/fallback/  copy of tools/seed used when the API is down
+data/           default-settings.json: contact details shown until the API answers
 public/assets/  images, logo, lenis, tour map, loader.js (inlined), site.js (interactions)
 ```
 
@@ -66,8 +67,7 @@ public/assets/  images, logo, lenis, tour map, loader.js (inlined), site.js (int
    secret (401 otherwise), keeps only known tags (400 if none) and calls
    `revalidateTag(tag, { expire: 0 })`, so the next request to any page using that data renders fresh.
    New service or post slugs render on first visit (`dynamicParams = true`) and are then cached.
-4. If the API errors, the bundled seed copy is used (warning in the server log). Note that this
-   fallback result is cached for the normal hour, so keep the backend up in production.
+4. If the API is down when a page refreshes, the live site keeps its last good pages.
 5. No client-side content fetching. The browser only calls the API for the forms.
 
 ## Interactivity (design parity)
@@ -93,4 +93,4 @@ public/assets/  images, logo, lenis, tour map, loader.js (inlined), site.js (int
 
 - `settings.heroTitle` may contain `<em>` for the italic accent (only em/b/strong/i/mark/br are kept).
 - Posts may carry an optional `tagline {highlight, rest, em}` for the card notch; without it the
-  card shows the category. The fallback copy includes the taglines from the static site.
+  card shows the category. 

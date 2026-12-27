@@ -3,7 +3,7 @@ import { isoDay, niceDate } from '@/lib/site';
 import { EvCard } from './ServicesGrid';
 
 /** Card notch text for a post (optional `tagline` field; falls back to the category). */
-export const postTagline = (p: Post) => p.tagline ?? { highlight: p.cat + ',', rest: '', em: `${p.mins} min read.` };
+export const postTagline = (p: Post) => p.tagline?.highlight ? p.tagline : { highlight: p.cat + ',', rest: '', em: `${p.mins} min read.` };
 
 export function PostCard({ p }: { p: Post }) {
   return (
@@ -28,6 +28,7 @@ export default function BlogList({ posts }: { posts: Post[] }) {
         <div className="ev is-open" id="postGrid">
           {posts.map((p) => <PostCard key={p.slug} p={p} />)}
         </div>
+        {posts.length ? null : <p className="lead">New guides are coming soon.</p>}
       </div>
     </section>
   );

@@ -46,7 +46,7 @@ export default function PageHero(props: {
         </div>
         <HeroTrust />
         <div className="hero__more pg__more">
-          <p className="pg__count"><b>{pillTop}</b><span>{sub1}{sub2 ? <><br />{sub2}</> : null}</span></p>
+          {pillTop === '0' ? null : <p className="pg__count"><b>{pillTop}</b><span>{sub1}{sub2 ? <><br />{sub2}</> : null}</span></p>}
           <a className="hero__down" href={`#${down}`} aria-label={downLabel}><ArrowDownSvg /></a>
         </div>
       </div>

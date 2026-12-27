@@ -40,6 +40,8 @@ export interface Service extends Doc {
   summary: string;
   tagline: { highlight: string; rest: string; em: string };
   image: ImageRef;
+  /** Header dropdown + footer list. */
+  menu?: { show?: boolean; label?: string; note?: string };
   featured: boolean;
   order: number;
   published: boolean;

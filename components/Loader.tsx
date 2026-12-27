@@ -22,7 +22,7 @@ export default function Loader({ image = '/assets/img/hero.jpg' }: { image?: str
             <div className="lz__frame" id="lzFrame" aria-hidden="true">
               {/* eslint-disable @next/next/no-img-element -- the loader needs these immediately, untouched */}
               <span className="lz__fill"><img src={image} alt="" decoding="async" /></span>{' '}
-              <span className="lz__pics">
+              <span className="lz__pics" suppressHydrationWarning>
                 <img className="lz__img" src="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=900&q=70" alt="" decoding="async" />{' '}
                 <img className="lz__img" src="https://images.unsplash.com/photo-1494522358652-f30e61a60313?auto=format&fit=crop&w=900&q=70" alt="" decoding="async" />{' '}
                 <img className="lz__img" src="https://images.unsplash.com/photo-1494522855154-9297ac14b55f?auto=format&fit=crop&w=900&q=70" alt="" decoding="async" />{' '}

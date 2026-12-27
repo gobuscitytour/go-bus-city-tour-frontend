@@ -1,5 +1,5 @@
 import type { AreasPayload } from '@/lib/types';
-import { type Anchors, href, pad2 } from '@/lib/site';
+import { type Anchors, href, pad2, unsplash } from '@/lib/site';
 import { RedBtn } from './icons';
 
 const GO = (
@@ -11,6 +11,7 @@ const joinAnd = (xs: string[]) => (xs.length < 2 ? xs.join('') : xs.slice(0, -1)
 
 /* "Where we drive": area cards (tapping a place pre-fills the quote's drop-off) + counties. */
 export default function Areas({ data, anchors, eyebrow }: { data: AreasPayload; anchors: Anchors; eyebrow: string }) {
+  if (!data.areas.length) return null;
   const quote = href(anchors, 'quote');
   return (
     <section className="section" id="where" aria-labelledby="where-title">
@@ -23,7 +24,7 @@ export default function Areas({ data, anchors, eyebrow }: { data: AreasPayload; 
         <div className="wd rv">
           {data.areas.map((a) => (
             <article className="wd__card" key={a.slug}>
-              <div className="wd__sign" style={{ '--img': `url('${a.image}')` } as React.CSSProperties}>
+              <div className="wd__sign" style={{ '--img': `url('${unsplash(a.image, 640, 70)}')` } as React.CSSProperties}>
                 <div className="wd__notch"><p className="wd__badge"><b>{pad2(a.places.length)}</b><span>areas</span></p></div>
                 <h3>{a.title}{' '}<em>{a.titleEm}</em></h3>
                 <p className="wd__desc">{a.description}</p>

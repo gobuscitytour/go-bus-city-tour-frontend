@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import type { TripOption } from '@/lib/types';
-import { type Anchors, asset, href } from '@/lib/site';
+import { type Anchors, href, plainImage, unsplash } from '@/lib/site';
 import { RedBtn } from './icons';
 
 /** "one way" -> one<br/>way */
@@ -10,6 +10,7 @@ function TwoLines({ text }: { text: string }) {
 }
 
 export default function TripOptions({ trips, anchors }: { trips: TripOption[]; anchors: Anchors }) {
+  if (!trips.length) return null;
   const quote = href(anchors, 'quote');
   return (
     <section className="section fleetsec" id="fleet" aria-labelledby="fleet-title">
@@ -25,7 +26,8 @@ export default function TripOptions({ trips, anchors }: { trips: TripOption[]; a
               <article className="fc__card" key={t.key}>
                 <div className="fc__media">
                   <Image
-                    src={asset(t.image.src)}
+                    src={unsplash(t.image.src, 1600)}
+                    unoptimized={plainImage(t.image.src)}
                     alt={t.image.alt}
                     width={1344}
                     height={756}

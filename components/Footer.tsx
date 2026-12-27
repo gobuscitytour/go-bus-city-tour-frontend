@@ -1,4 +1,4 @@
-import type { Settings } from '@/lib/types';
+import type { Service, Settings } from '@/lib/types';
 import { type Anchors, href, telHref } from '@/lib/site';
 
 const SOCIAL: { key: keyof Settings['social']; label: string; icon: React.ReactNode }[] = [
@@ -16,7 +16,7 @@ function addressLines(address: string) {
   return i < 0 ? [address] : [address.slice(0, i), address.slice(i + 2)];
 }
 
-export default function Footer({ settings, anchors }: { settings: Settings; anchors: Anchors }) {
+export default function Footer({ settings, anchors, menu }: { settings: Settings; anchors: Anchors; menu: Service[] }) {
   const [street, city] = addressLines(settings.address);
   const year = new Date().getFullYear();
   return (
@@ -28,14 +28,10 @@ export default function Footer({ settings, anchors }: { settings: Settings; anch
             <p>From the airport curb to the stadium gate, one call moves your whole group.</p>
             <a className="foot__cta" href={href(anchors, 'quote')}>Get a free quote{' '}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg></a>
           </div>
-          <nav aria-label="Charter services">
+          <nav aria-label="Charter services" style={menu.length ? undefined : { visibility: 'hidden' }}>
             <h3>Services</h3>
             <ul>
-              <li><a href="/services/corporate">Corporate charters</a></li>
-              <li><a href="/services/school-trips">School &amp; student trips</a></li>
-              <li><a href="/services/weddings">Wedding shuttles</a></li>
-              <li><a href="/services/airport-transfers">O&apos;Hare &amp; Midway transfers</a></li>
-              <li><a href="/services/sports-teams">Sports team buses</a></li>
+              {menu.slice(0, 5).map((s) => <li key={s.slug}><a href={`/services/${s.slug}`}>{s.menu?.label || s.title}</a></li>)}
             </ul>
           </nav>
           <nav aria-label="Company">

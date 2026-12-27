@@ -1,3 +1,4 @@
+import type { Service } from '@/lib/types';
 import { type Anchors, href } from '@/lib/site';
 import { BtnIc } from './icons';
 
@@ -5,18 +6,9 @@ import { BtnIc } from './icons';
    Pages are linked with plain <a> (full page loads) so each page gets its own loader animation,
    exactly like the static site. */
 
-const DROPDOWN = [
-  ['corporate', 'Corporate & events', 'Shuttles, conferences, outings'],
-  ['school-trips', 'School & student trips', 'Field trips, college tours'],
-  ['weddings', 'Wedding shuttles', 'Ceremony, reception, hotels'],
-  ['airport-transfers', 'Airport transfers', "O'Hare & Midway groups"],
-  ['sports-teams', 'Sports teams', 'Games and tournaments'],
-  ['group-tours', 'Private group tours', 'Your own sightseeing day'],
-] as const;
-
 export type NavPage = 'home' | 'services' | 'blog' | 'about' | 'contact' | null;
 
-export default function Header({ anchors, current }: { anchors: Anchors; current: NavPage }) {
+export default function Header({ anchors, current, menu }: { anchors: Anchors; current: NavPage; menu: Service[] }) {
   const cur = (p: NavPage) => (current === p && p !== 'home' ? ({ 'aria-current': 'page' } as const) : {});
   return (
     <header className="header" id="nav">
@@ -28,14 +20,15 @@ export default function Header({ anchors, current }: { anchors: Anchors; current
         <nav className="nav__main" data-lenis-prevent="" aria-label="Primary">
           <ul className="nav__links" id="menu">
             <li><a href={href(anchors, 'home')}>Home</a></li>
-            <li className="nav__drop">
+            {/* Kept in the page even when empty: site.js expects it. */}
+            <li className="nav__drop" style={menu.length ? undefined : { display: 'none' }}>
               <button type="button" aria-expanded="false" aria-controls="svc-menu">
                 Charter &amp; Private Bus{' '}
                 <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M2 4l4 4 4-4" /></svg>
               </button>
               <div className="nav__menu" id="svc-menu">
-                {DROPDOWN.map(([slug, b, s]) => (
-                  <a key={slug} href={`/services/${slug}`}><b>{b}</b><span>{s}</span></a>
+                {menu.map((s) => (
+                  <a key={s.slug} href={`/services/${s.slug}`}><b>{s.menu?.label || s.title}</b><span>{s.menu?.note}</span></a>
                 ))}
               </div>
             </li>

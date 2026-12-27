@@ -3,6 +3,7 @@ import { type Anchors, href, pad2 } from '@/lib/site';
 
 /* FAQ accordion (one open at a time, "Show more questions" after 5: site.js). */
 export default function Faq({ faqs, anchors }: { faqs: FaqItem[]; anchors: Anchors }) {
+  if (!faqs.length) return null;
   return (
     <section className="section bg-white" id="faq" aria-labelledby="faq-title">
       <div className="wrap faq">

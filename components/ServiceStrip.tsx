@@ -1,6 +1,7 @@
 /* Scroll-driven marquee of service names. The list is rendered twice (second copy aria-hidden)
    so site.js can loop it seamlessly. */
 export default function ServiceStrip({ items, href }: { items: string[]; href: string }) {
+  if (!items.length) return null;
   return (
     <section className="tq" aria-label="Our charter services">
       <ul className="tq__track">

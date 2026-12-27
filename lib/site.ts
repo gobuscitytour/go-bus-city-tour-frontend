@@ -17,11 +17,17 @@ export const abs = (path: string) => SITE_URL + (path === '/' ? '/' : path);
 /** Seed data stores local images as "assets/img/x.jpg"; serve them from /public. */
 export const asset = (src: string) => (/^(https?:)?\/\//.test(src) || src.startsWith('/') ? src : '/' + src);
 
-/** Unsplash URL with a given width (keeps the photo's own crop params). Accepts a photo id or full URL. */
+/** URL of a content image at a given width: Unsplash id or URL, Cloudinary upload, or a local /assets path. */
 export function unsplash(idOrUrl: string, w: number, q = 80, extra = '') {
+  if (!idOrUrl) return '/assets/img/hero.jpg'; // no image chosen in the admin yet
+  if (!idOrUrl.startsWith('photo-') && !/^https?:/.test(idOrUrl)) return asset(idOrUrl);
   if (!/^https?:/.test(idOrUrl)) return `https://images.unsplash.com/${idOrUrl}?auto=format&fit=crop&q=${q}&w=${w}${extra}`;
   try {
     const u = new URL(idOrUrl);
+    if (u.hostname === 'res.cloudinary.com') {
+      // Uploaded in the admin: ask Cloudinary for the right size and format.
+      return idOrUrl.replace(/\/image\/upload\/(?=v\d+\/)/, `/image/upload/f_auto,q_auto,c_limit,w_${w}/`);
+    }
     if (u.hostname !== 'images.unsplash.com') return idOrUrl;
     u.searchParams.set('w', String(w));
     return u.toString();
@@ -29,6 +35,9 @@ export function unsplash(idOrUrl: string, w: number, q = 80, extra = '') {
     return idOrUrl;
   }
 }
+
+/** next/image only optimises hosts listed in next.config.ts; a photo linked from any other site is shown as it is. */
+export const plainImage = (src: string) => /^https?:/.test(src) && !/^https:\/\/(images\.unsplash|res\.cloudinary)\.com\//.test(src);
 
 /** Ids of the sections present on each page. Links to a section that is not on the
     current page point to the page that has it (same rule as build_pages.py). */

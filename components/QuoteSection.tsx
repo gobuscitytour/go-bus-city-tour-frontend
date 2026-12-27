@@ -4,9 +4,9 @@ import { Dd, Honeypot } from './HeroQuoteCard';
 
 /* "Request a free quote": calendar -> pickup time -> trip details (behaviour in site.js,
    POST /quotes with source "calendar"). The Service list comes from the services API. */
-export default function QuoteSection({ settings, services, service = 'Corporate' }: { settings: Settings; services: Service[]; service?: string }) {
+export default function QuoteSection({ settings, services, service: wanted = 'Corporate' }: { settings: Settings; services: Service[]; service?: string }) {
   const names = services.map((s) => s.serviceName);
-  if (!names.includes(service)) names.push(service);
+  const service = names.includes(wanted) ? wanted : names[0] || 'Other';
   const options = [...names.filter((n) => n !== 'Other'), 'Other'].join('|');
   return (
     <section className="section section--join" id="quote" aria-labelledby="quote-title">

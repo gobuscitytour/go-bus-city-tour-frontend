@@ -4,8 +4,11 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   images: {
-    // Content photos come from Unsplash (seed data) or from /public/assets.
-    remotePatterns: [{ protocol: 'https', hostname: 'images.unsplash.com' }],
+    // Content photos: Cloudinary (uploaded in the admin), Unsplash (seed data) or /public/assets.
+    remotePatterns: [
+      { protocol: 'https', hostname: 'images.unsplash.com' },
+      { protocol: 'https', hostname: 'res.cloudinary.com' },
+    ],
     formats: ['image/avif', 'image/webp'],
     minimumCacheTTL: 60 * 60 * 24 * 30,
     qualities: [75, 80, 85],
