@@ -9,7 +9,10 @@ import { join } from 'node:path';
 import './globals.css';
 
 /** Content hash of site.js: cache-busts /assets (served with a 7-day Cache-Control). */
-const SITE_JS_VERSION = createHash('sha1').update(readFileSync(join(process.cwd(), 'public/assets/js/site.js'))).digest('hex').slice(0, 10);
+const siteJsHash = () => createHash('sha1').update(readFileSync(join(process.cwd(), 'public/assets/js/site.js'))).digest('hex').slice(0, 10);
+const SITE_JS_VERSION = siteJsHash();
+/** `next dev` keeps this module loaded while site.js is edited, so there the hash is read on every request. */
+const siteJsVersion = () => (process.env.NODE_ENV === 'development' ? siteJsHash() : SITE_JS_VERSION);
 
 /* Google fonts through next/font (self-hosted, no layout shift). Satoshi is not on Google Fonts,
    so it keeps the static site's Fontshare stylesheet link. */
@@ -48,7 +51,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body data-api={PUBLIC_API_URL} data-phone={settings.phone} data-tel={telHref(settings.phoneE164)} suppressHydrationWarning>
         {children}
-        <SiteScripts version={SITE_JS_VERSION} />
+        <SiteScripts version={siteJsVersion()} />
       </body>
     </html>
   );

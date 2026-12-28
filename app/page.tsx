@@ -31,9 +31,8 @@ const HERO = '/assets/img/hero.jpg';
 
 export default async function HomePage() {
   preload(HERO, { as: 'image', fetchPriority: 'high' });
-  const [settings, featured, services, trips, areas, reviews, faqs] = await Promise.all([
+  const [settings, services, trips, areas, reviews, faqs] = await Promise.all([
     getSettings(),
-    getServices({ featured: true }),
     getServices(),
     getTripOptions(),
     getAreas(),
@@ -47,7 +46,7 @@ export default async function HomePage() {
       <ServiceStrip items={settings.serviceStrip} href="#quote" />
       <TripOptions trips={trips} anchors={a} />
       <Areas data={areas} anchors={a} eyebrow={settings.serviceArea} />
-      <ServicesGrid services={featured} anchors={a} variant="home" />
+      <ServicesGrid services={services.slice(0, 4)} anchors={a} variant="home" />
       <Ride anchors={a} />
       <Tour />
       <About anchors={a} settings={settings} />

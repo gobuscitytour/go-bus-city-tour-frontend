@@ -4,6 +4,7 @@ import type { Anchors } from '@/lib/site';
 import Loader from './Loader';
 import Header, { type NavPage } from './Header';
 import Footer from './Footer';
+import Chat from './Chat';
 import JsonLd from './JsonLd';
 
 /* Page frame shared by every route: loader (with this page's hero image), custom scrollbar,
@@ -32,6 +33,7 @@ export default async function Shell(props: {
       <Header anchors={anchors} current={current} menu={menu} />
       <main id="main" className={pageClass}>{children}</main>
       <Footer settings={settings} anchors={anchors} menu={menu} />
+      <Chat settings={settings} anchors={anchors} />
     </>
   );
 }

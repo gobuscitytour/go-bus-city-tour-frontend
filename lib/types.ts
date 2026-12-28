@@ -32,6 +32,19 @@ export interface Settings extends Doc {
   /** Text on the /pricing page. */
   pricingLead?: string;
   pricingNotes?: { title: string; text: string }[];
+  /** About section on / and /about. */
+  about?: {
+    image?: ImageRef;
+    badgeTitle?: string;
+    badgeEm?: string;
+    badgeText?: string;
+    eyebrow?: string;
+    title?: string;
+    titleEm?: string;
+    /** A blank line starts a new paragraph. */
+    text?: string;
+    points?: { title: string; text: string }[];
+  };
   social: Partial<Record<'instagram' | 'facebook' | 'tiktok' | 'youtube' | 'linkedin' | 'x', string>>;
 }
 
@@ -66,6 +79,13 @@ export interface TripOption extends Doc {
 }
 
 /** One price card on /pricing. */
+/** Chat agent (public part; the persona is never sent here). */
+export interface Agent {
+  title: string;
+  status: string;
+  active: boolean;
+}
+
 export interface Pricing extends Doc {
   name: string;
   seats: string;

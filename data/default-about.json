@@ -1,0 +1,28 @@
+{
+  "badgeTitle": "Chicago born,",
+  "badgeEm": "Chicago driven",
+  "badgeText": "Drivers who know the city's streets",
+  "eyebrow": "About Go Bus City Travel",
+  "title": "A Chicago bus company,",
+  "titleEm": "built on trust.",
+  "text": "Go Bus City Travel provides charter and private bus service across Chicago, with professional drivers, clean vehicles and clear pricing. In April 2027 we launch the Chicago City Tour.\n\n[Add your story here: when you started, who you serve, and what makes you different.]",
+  "image": {
+    "src": "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=2400&q=85",
+    "alt": "Aerial view of the Chicago skyline along Lake Michigan",
+    "focus": "50% 50%"
+  },
+  "points": [
+    {
+      "title": "Professional drivers",
+      "text": "Experienced, courteous and familiar with Chicago traffic, venues and airports."
+    },
+    {
+      "title": "Clean, modern vehicles",
+      "text": "Spotless coaches and vans, prepared before every trip."
+    },
+    {
+      "title": "Clear pricing",
+      "text": "One straightforward quote for your trip, with no surprise add-ons."
+    }
+  ]
+}

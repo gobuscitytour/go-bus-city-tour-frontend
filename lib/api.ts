@@ -1,4 +1,4 @@
-import type { AreasPayload, Faq, Post, Pricing, Review, Service, Settings, TripOption } from './types';
+import type { Agent, AreasPayload, Faq, Post, Pricing, Review, Service, Settings, TripOption } from './types';
 
 import defaultSettings from '@/data/default-settings.json';
 
@@ -19,15 +19,16 @@ const REVALIDATE = 3600;
 // Builds wait longer: a sleeping backend may need a moment to start.
 const TIMEOUT_MS = process.env.NEXT_PHASE === 'phase-production-build' && !NO_BACKEND_YET ? 25000 : 6000;
 
-export type CacheTag = 'settings' | 'services' | 'trip-options' | 'faqs' | 'areas' | 'reviews' | 'posts' | 'pricing';
-export const CACHE_TAGS: CacheTag[] = ['settings', 'services', 'trip-options', 'faqs', 'areas', 'reviews', 'posts', 'pricing'];
+export type CacheTag = 'settings' | 'services' | 'trip-options' | 'faqs' | 'areas' | 'reviews' | 'posts' | 'pricing' | 'agent';
+export const CACHE_TAGS: CacheTag[] = ['settings', 'services', 'trip-options', 'faqs', 'areas', 'reviews', 'posts', 'pricing', 'agent'];
 
 class NotFound extends Error {}
 const warned = new Set<string>();
 
 async function request<T>(path: string, tag: CacheTag): Promise<T> {
   const res = await fetch(API_URL + path, {
-    next: { revalidate: REVALIDATE, tags: [tag] },
+    // Local work (next dev): always fresh, so an admin edit shows on the next refresh
+    ...(process.env.NODE_ENV === 'development' ? { cache: 'no-store' as const } : { next: { revalidate: REVALIDATE, tags: [tag] } }),
     headers: { Accept: 'application/json' },
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
@@ -65,8 +66,7 @@ async function getOne<T>(path: string, tag: CacheTag): Promise<T | null> {
 /* ---------- public API ---------- */
 export const getSettings = () => get<Settings>('/settings', 'settings', defaultSettings as Settings);
 
-export const getServices = (opts: { featured?: boolean } = {}) =>
-  get<Service[]>(opts.featured ? '/services?featured=true' : '/services', 'services', []);
+export const getServices = () => get<Service[]>('/services', 'services', []);
 
 /** One published service, or null when it does not exist. */
 export const getService = (slug: string) => getOne<Service>(`/services/${encodeURIComponent(slug)}`, 'services');
@@ -80,6 +80,8 @@ export const getAreas = () => get<AreasPayload>('/areas', 'areas', { areas: [], 
 
 export const getReviews = () => get<Review[]>('/reviews', 'reviews', []);
 
+/** Chat agent, or null when the backend does not have it yet. */
+export const getAgent = () => getOne<Agent>('/agent', 'agent');
 export const getPricing = () => get<Pricing[]>('/pricing', 'pricing', []);
 
 /** Post list (newest first, without body). */

@@ -13,7 +13,7 @@ export const metadata = pageMetadata({
   path: '/pricing',
   title: 'Charter Bus Prices in Chicago',
   description:
-    'Estimated charter bus prices in Chicago: 5-hour minimum, additional hour and daily rates for mini coaches and full-size coaches.',
+    'Estimated charter bus prices in Chicago: 4-hour minimum, additional hour and daily rates for mini coaches and full-size coaches.',
 });
 
 const HERO = '/assets/img/trip-hourly.jpg';

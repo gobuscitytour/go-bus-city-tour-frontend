@@ -94,12 +94,18 @@ const PIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 const GPS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/></svg>';
 const QUICK=[["O'Hare International Airport (ORD)",'Chicago, IL',41.9786,-87.9048],['Chicago Midway International Airport (MDW)','Chicago, IL',41.7868,-87.7522],['McCormick Place','2301 S Lake Shore Dr, Chicago, IL',41.8517,-87.6157],['Chicago Union Station','225 S Canal St, Chicago, IL',41.8787,-87.6403],['Navy Pier','600 E Grand Ave, Chicago, IL',41.8917,-87.6086]];
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const parse=f=>{const a=f.properties,[lon,lat]=f.geometry.coordinates,st=[a.housenumber,a.street].filter(Boolean).join(' ');
-  const title=a.name||st||a.city||'';const sub=[a.name&&st?st:'',a.name!==a.city?a.city:'',a.state,a.postcode].filter(Boolean).join(', ');return{title,sub,lat,lon};};
-let n=0;
+// The map data files Chicago's own neighbourhoods under old townships; show "Chicago" instead
+const CHI=/^(West Chicago|North Chicago|South Chicago|Lake|Lake View|Hyde Park|Jefferson|Rogers Park) Township$/;
+const GEO=(document.body.dataset.api||'').replace(/\/+$/,'')+'/geocode',HOUSE=/^(\d+)[a-z]?\s+\S*.*[a-z]{2}/i;
+const parse=f=>{const a={...f.properties};if(CHI.test(a.city||''))a.city='Chicago';if(a.state==='Illinois')a.state='IL';if(/^\d{5}$/.test(a.name||'')){a.name='ZIP '+a.name;a.postcode='';}
+  const [lon,lat]=f.geometry.coordinates,st=[a.housenumber,a.street].filter(Boolean).join(' ');
+  const title=a.name||st||a.city||'';const sub=[a.name&&st?st:'',a.name!==a.city?a.city:'',[a.state,a.postcode].filter(Boolean).join(' ')].filter(Boolean).join(', ');return{title,sub,lat,lon,no:a.housenumber||'',biz:!!a.name};};
+let n=0,google=false; // google: our API answers with Google suggestions, so the free search is not needed
 ins.forEach(inp=>{const fld=inp.closest('.field'),id='loc'+(++n);
   const pop=document.createElement('div');pop.className='dd__pop loc__pop';pop.hidden=true;pop.setAttribute('data-lenis-prevent','');
-  pop.innerHTML='<div class="loc__map" hidden><iframe title="Map of the highlighted place" loading="lazy" tabindex="-1"></iframe></div><div class="dd__list loc__list" role="listbox" id="'+id+'"></div><p class="loc__foot">Map data &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>';
+  pop.innerHTML='<div class="loc__map" hidden><iframe title="Map of the highlighted place" loading="lazy" tabindex="-1"></iframe></div><div class="dd__list loc__list" role="listbox" id="'+id+'"></div><p class="loc__foot"><span>Map data &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></span><span class="loc__g" translate="no" hidden>Google Maps</span></p>';
+  // Credit the service the list came from
+  const credit=g=>{const[o,gg]=pop.querySelectorAll('.loc__foot>span');o.hidden=g;gg.hidden=!g;};
   fld.appendChild(pop);
   const list=pop.querySelector('.loc__list'),map=pop.querySelector('.loc__map'),ifr=map.querySelector('iframe');
   const coords=document.createElement('input');coords.type='hidden';coords.name=inp.name+'_coords';fld.appendChild(coords);
@@ -116,7 +122,7 @@ ins.forEach(inp=>{const fld=inp.closest('.field'),id='loc'+(++n);
   const open=()=>{if(!pop.hidden)return;document.querySelectorAll('.loc__pop').forEach(p=>{if(p!==pop)p.hidden=true});pop.hidden=false;inp.setAttribute('aria-expanded','true');
     const r=fld.getBoundingClientRect();pop.classList.toggle('is-right',r.left+Math.max(r.width,300)>innerWidth-8);};
   const close=()=>{pop.hidden=true;inp.setAttribute('aria-expanded','false');inp.removeAttribute('aria-activedescendant');};
-  const quick=()=>render([{title:'Use my current location',sub:'Find where you are now',gps:true}].concat(QUICK.map(([t,s,la,lo])=>({title:t,sub:s,lat:la,lon:lo}))),'Popular pickups');
+  const quick=()=>{credit(false);render([{title:'Use my current location',sub:'Find where you are now',gps:true}].concat(QUICK.map(([t,s,la,lo])=>({title:t,sub:s,lat:la,lon:lo}))),'Popular pickups');};
   const choose=i=>{const it=items[i];if(!it)return;
     if(it.gps){if(!navigator.geolocation){render([],'', 'Location is not available on this device.');return;}
       render([],'','Finding your location…');
@@ -127,10 +133,21 @@ ins.forEach(inp=>{const fld=inp.closest('.field'),id='loc'+(++n);
     coords.value=it.lat!=null?it.lat.toFixed(6)+','+it.lon.toFixed(6):'';close();inp.dispatchEvent(new Event('change',{bubbles:true}));};
   const search=q=>{clearTimeout(tq);if(ctl)ctl.abort();if(q.length<3){quick();return;}
     tq=setTimeout(async()=>{ctl=new AbortController();render([],'','Searching…');
-      try{const r=await fetch(API+'?q='+encodeURIComponent(q)+'&limit=6&lang=en&lat='+C.lat+'&lon='+C.lon+'&location_bias_scale=0.6&bbox='+BOX.join(','),{signal:ctl.signal});
-        const j=await r.json(),seen=new Set(),arr=[];(j.features||[]).map(parse).forEach(it=>{const k=it.title+'|'+it.sub;if(it.title&&!seen.has(k)){seen.add(k);arr.push(it);}});
-        arr.length?render(arr):render([],'','No matches in our Chicagoland service area. Check the spelling, or enter the full address.');}
-      catch(e){if(e.name!=='AbortError')render([],'','Search is not available right now. Type the full address.');}},260);};
+      // Our API suggests everything when it uses Google. Otherwise two free sources are combined:
+      // our API for street addresses (US Census) and Photon for places, streets and ZIPs.
+      const sig=ctl.signal,no=(q.match(HOUSE)||[])[1];let places=[],homes=[],left=google?1:2,failed=0,asked=false,shown=false;const within=ms=>AbortSignal.any?AbortSignal.any([sig,AbortSignal.timeout(ms)]):sig;
+      const draw=()=>{if(sig.aborted||!asked)return;
+        if(google){if(shown)return;shown=true;credit(true);homes.length?render(homes):render([],'','No matches in our Chicagoland service area. Check the spelling, or enter the full address.');return;}
+        credit(false);
+        // With an exact address, leave out places at other house numbers and the same address twice
+        const near=!no?places:places.filter(p=>p.no===no&&(p.biz||!homes.length)).concat(homes.length?[]:places.filter(p=>p.no!==no)),seen=new Set();
+        const arr=homes.concat(near).filter(it=>{const k=it.title+'|'+it.sub;return it.title&&!seen.has(k)&&seen.add(k);}).slice(0,6);
+        if(arr.length&&(!no||homes.length||!left))render(arr);
+        else if(!left)render([],'',failed?'Keep what you typed. We will confirm the exact spot with you.':'No matches in our Chicagoland service area. Check the spelling, or enter the full address.');};
+      const run=(req,ok,bad)=>req.then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(ok).catch(()=>{failed++;bad&&bad();}).finally(()=>{left--;draw();});
+      if(!google)run(fetch(API+'?q='+encodeURIComponent(q)+'&limit=6&lang=en&lat='+C.lat+'&lon='+C.lon+'&location_bias_scale=0.6&bbox='+BOX.join(','),{signal:within(4000)}),j=>{places=(j.features||[]).map(parse);},()=>{const w=q.toLowerCase();if(!no)places=QUICK.filter(([t])=>t.toLowerCase().includes(w)).map(([t,s,la,lo])=>({title:t,sub:s,lat:la,lon:lo}));});
+      run(fetch(GEO,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q}),signal:within(8000)}),j=>{homes=j.data||[];google=j.meta?.source==='google';asked=true;},()=>{google=false;asked=true;});
+    },260);};
   inp.addEventListener('focus',()=>{open();search(inp.value.trim());});
   inp.addEventListener('input',()=>{coords.value='';open();search(inp.value.trim());});
   inp.addEventListener('keydown',e=>{if(pop.hidden&&(e.key==='ArrowDown')){open();search(inp.value.trim());return;}
@@ -296,7 +313,7 @@ t.forEach((b,i)=>{b.addEventListener('click',()=>{show(b);const r=b.parentElemen
 const M=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const fmtT=v=>{const[h,m]=v.split(':').map(Number);return((h+11)%12+1)+':'+pad(m)+(h<12?' AM':' PM')};
 const all=[...document.querySelectorAll('.dd')];
-const close=x=>{const p=x.querySelector('.dd__pop');p.hidden=true;x.classList.remove('open');x.querySelector('.dd__btn').setAttribute('aria-expanded','false')};
+const close=x=>{const p=x.querySelector('.dd__pop');if(!p)return;p.hidden=true;x.classList.remove('open');x.querySelector('.dd__btn').setAttribute('aria-expanded','false')};
 const set=(x,val,label)=>{x.querySelector('input[type=hidden]').value=val;const t=x.querySelector('.dd__tx');t.textContent=label;t.classList.remove('is-ph');x.classList.remove('is-err')};
 all.forEach(x=>{const btn=x.querySelector('.dd__btn'),pop=x.querySelector('.dd__pop'),hid=x.querySelector('input[type=hidden]'),kind=x.dataset.dd;let view=new Date();view.setDate(1);
 const render=()=>{if(kind==='date'){const t=new Date();t.setHours(0,0,0,0);const y=view.getFullYear(),m=view.getMonth(),first=(new Date(y,m,1).getDay()),days=new Date(y,m+1,0).getDate();const canPrev=new Date(y,m,1)>new Date(t.getFullYear(),t.getMonth(),1);
@@ -370,6 +387,79 @@ document.querySelectorAll('form[data-form]').forEach(f=>{
 
 /* ---------- City Tour map (only when the tour section is shown) ---------- */
 (()=>{const t=document.getElementById('tour');if(!t||t.hidden)return;const s=document.createElement('script');s.src='/assets/3d_Models/gobus-tour-map-iso.js';s.defer=true;document.body.appendChild(s);})();
+
+/* ---------- Chat window: automatic answers from the FAQs, prices and contact details (components/Chat.tsx) ---------- */
+(()=>{const root=document.getElementById('chat');if(!root)return;
+const btn=root.querySelector('.chat__open'),box=root.querySelector('.chat__box'),log=root.querySelector('.chat__log'),form=root.querySelector('.chat__form'),inp=form.elements.q;
+let items=[];try{items=JSON.parse(document.getElementById('chatData').textContent);}catch(_){}
+const STOP=new Set('a an and are as at be bus buses can charter chicago could do does for from get go gobus have hello hey hi how i in is it me my need of on or our please rent rental thanks that the there this to us want was we what when which who will with would you your'.split(' '));
+const SAME={fare:'cost',price:'cost',pricing:'cost',rate:'cost',much:'cost',ord:'ohare',mdw:'midway',seat:'size',seats:'size',people:'size',passenger:'size',capacity:'size',big:'size',luggage:'luggage',bag:'luggage',reserve:'book',reservation:'book',booking:'book',sightseeing:'tour',ticket:'tour',early:'advance',hour:'hourly',ahead:'advance',suburb:'area'};
+const words=t=>[...new Set(t.toLowerCase().replace(/['’]/g,'').split(/[^a-z0-9]+/).filter(w=>w.length>1&&!STOP.has(w)).map(w=>w.length>4&&/[^s]s$/.test(w)?w.slice(0,-1):w).map(w=>SAME[w]||w))];
+const idx=items.map(i=>({i,head:new Set(words(i.q+' '+(i.k||''))),body:new Set(words(i.a))}));
+/* Rare words count more; a word in the question counts more than one in the answer */
+const find=t=>{const ws=words(t);if(!ws.length)return null;let best=null,top=0;
+  idx.forEach(x=>{let n=0;ws.forEach(w=>{const df=idx.filter(y=>y.head.has(w)||y.body.has(w)).length;if(x.head.has(w))n+=3/Math.sqrt(df);else if(x.body.has(w))n+=1/df;});if(n>top){top=n;best=x.i;}});
+  return top>=.9?best:null;};
+const el=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;if(text)n.textContent=text;return n;};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const add=n=>{log.appendChild(n);log.scrollTo({top:n.classList.contains('chat__chips')?log.scrollHeight:Math.max(0,n.offsetTop-14),behavior:calm?'auto':'smooth'});return n;};
+const chips=list=>{const w=el('div','chat__chips');list.forEach(i=>{const b=el('button','',i.q);b.type='button';b.addEventListener('click',()=>{w.remove();ask(i.q,i);inp.focus({preventScroll:true});});w.appendChild(b);});return w;};
+const seen=new Set();let busy=0;
+const reply=(text,link,more)=>{const dots=add(el('div','chat__m chat__dots'));dots.innerHTML='<i></i><i></i><i></i>';busy++;
+  setTimeout(()=>{busy--;dots.remove();const m=el('div','chat__m',text);if(link){const a=el('a','',link.label);a.href=link.href;m.appendChild(a);if(link.href[0]==='#')a.addEventListener('click',()=>show(false));}add(m);if(more&&more.length)log.appendChild(chips(more));},calm?0:450);};
+const rest=n=>items.filter(i=>!seen.has(i)).slice(0,n);
+const ask=(text,item)=>{if(busy)return;log.querySelectorAll('.chat__chips').forEach(c=>c.remove());add(el('div','chat__m chat__m--me',text));
+  if(!item&&/^\W*(hi|hello|hey|good (morning|afternoon|evening))\b\W*$/i.test(text))return reply('Hello! What would you like to know about your trip?',null,rest(4));
+  if(!item&&/^\W*(thanks|thank you|thx|ok|okay|great)\b[\s\S]{0,12}$/i.test(text))return reply("You're welcome. Have a great trip!");
+  const hit=item||find(text);if(hit){seen.add(hit);return reply(hit.a,hit.link,rest(2));}
+  const quote=root.querySelector('.chat__acts a');
+  if(/\b(rent|rental|hire|book|booking|reserve|quote|bus|coach)\b/i.test(text)&&words(text).every(w=>/^(book|quote|hire|coach)$/.test(w)))return reply('Great! Tell us your pickup, date and group size in our short form, and we will reply with your price and availability.',{href:quote.getAttribute('href'),label:'Get a free quote'},rest(3));
+  reply("Sorry, I don't have an answer for that. Our team can help: use WhatsApp or Call us below, or send a message.",{href:'/contact#contact',label:'Send a message'},rest(3));};
+const show=on=>{if(on===!box.hidden)return;if(on)quiet();box.hidden=!on;root.classList.toggle('is-open',on);btn.setAttribute('aria-expanded',String(on));btn.setAttribute('aria-label',on?'Close chat':'Open chat');
+  if(on){if(!log.childElementCount){log.appendChild(el('div','chat__m','Hi! I can answer common questions about our buses, prices and trips. Pick one or type your own.'));log.appendChild(chips(items.slice(0,4)));}
+    if(matchMedia('(hover:hover)').matches)inp.focus({preventScroll:true});else log.focus({preventScroll:true});}};
+/* Agent greeting: the robot hops, "thinks" (dots) and speaks. The first round comes after 6 s without movement;
+   then it returns with other lines after longer and longer pauses (seconds in ROUNDS), and repeats from round 2.
+   The round is kept between pages. Closing it or opening the chat turns it off for the visit. */
+const tip=root.querySelector('.chat__tip'),say=tip.querySelector('.chat__say'),KEY='gbChatTip';
+const ROUNDS=[
+  [6,"Hi, I'm "+tip.dataset.name+'!','Planning a group trip?','Ask me about prices, buses or areas.'],
+  [20,'Need my help?',"Tap me, I'm here to answer."],
+  [35,'Not sure which bus you need?','Ask me what size fits your group.'],
+  [45,'Want to know our prices?','Tap me and I will show you.'],
+  [60,"Going to O'Hare or Midway?",'Ask me about airport trips.'],
+  [60,'Still planning your trip?','I can help you get a free quote.']];
+let timer=0,step=0,round=0,off=false;
+try{const v=sessionStorage.getItem(KEY);off=v==='off';round=Math.max(0,parseInt(v,10)||0);}catch(_){}
+if(root.dataset.status!=='online')off=true;
+const keep=v=>{try{sessionStorage.setItem(KEY,v);}catch(_){}};
+const MOVES=['pointermove','pointerdown','scroll','keydown','touchstart'];
+const typing=()=>{const a=document.activeElement;return !!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);};
+const lines=()=>ROUNDS[round<ROUNDS.length?round:1+(round-1)%(ROUNDS.length-1)];
+const plan=ms=>{clearTimeout(timer);if(!off)timer=setTimeout(greet,ms);};
+const next=()=>plan(lines()[0]*1000);
+const moved=()=>{if(round===0&&tip.hidden)next();};
+const hush=()=>{clearTimeout(step);tip.hidden=true;root.classList.remove('is-hi');};
+const endTip=()=>{hush();next();};
+function quiet(){off=true;clearTimeout(timer);MOVES.forEach(m=>removeEventListener(m,moved));hush();keep('off');}
+const line=(l,n)=>{if(n>=l.length)return endTip();say.classList.add('is-dots');say.innerHTML='<i></i><i></i><i></i>';say.setAttribute('aria-label','Open chat');
+  root.classList.remove('is-hi');void root.offsetWidth;root.classList.add('is-hi');
+  step=setTimeout(()=>{say.classList.remove('is-dots');say.removeAttribute('aria-label');say.textContent=l[n];step=setTimeout(()=>line(l,n+1),4200);},1300);};
+function greet(){if(off||!box.hidden)return;
+  if(document.hidden||typing()||document.documentElement.classList.contains('is-loading')||document.querySelector('.header.menu-open,.dd.open'))return plan(6000);
+  const l=lines();round++;keep(round);tip.hidden=false;line(l,1);}
+if(!off){MOVES.forEach(m=>addEventListener(m,moved,{passive:true}));next();}
+document.addEventListener('focusin',e=>{if(!tip.hidden&&!root.contains(e.target)&&typing())endTip();});
+say.addEventListener('click',()=>show(true));
+tip.querySelector('.chat__tipx').addEventListener('click',quiet);
+btn.addEventListener('click',()=>{show(box.hidden);});
+root.querySelector('.chat__x').addEventListener('click',()=>{show(false);btn.focus({preventScroll:true});});
+root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden){show(false);btn.focus({preventScroll:true});}});
+root.querySelectorAll('.chat__acts a[href^="#"]').forEach(a=>a.addEventListener('click',()=>show(false)));
+form.addEventListener('submit',e=>{e.preventDefault();const t=inp.value.trim();if(!t||busy)return;inp.value='';ask(t);});
+/* Step up while the hero's corner arrow is behind the button */
+const arrow=document.querySelector('.hero__more');if(arrow&&window.IntersectionObserver)new IntersectionObserver(([e])=>root.classList.toggle('is-up',e.isIntersecting),{rootMargin:'0px 0px -10px 0px'}).observe(arrow);
+})();
 
 /* ---------- Lenis smooth scroll, then scroll parallax (which hooks into Lenis when present) ---------- */
 const gbLenis=()=>{

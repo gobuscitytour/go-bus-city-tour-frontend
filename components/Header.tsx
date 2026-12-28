@@ -2,7 +2,7 @@ import type { Service } from '@/lib/types';
 import { type Anchors, href } from '@/lib/site';
 import { ArrowSvg, BtnIc } from './icons';
 
-/* Fixed header with the Services and About Us dropdowns and the mobile menu. Behaviour lives in public/assets/js/site.js.
+/* Fixed header with the Services and Our Story dropdowns and the mobile menu. Behaviour lives in public/assets/js/site.js.
    Pages are linked with plain <a> (full page loads) so each page gets its own loader animation,
    exactly like the static site. */
 
@@ -44,8 +44,8 @@ export default function Header({ anchors, current, menu }: { anchors: Anchors; c
               <a className="nav__all" href="/services"><b>View all services</b><ArrowSvg /></a>
             </Drop>
             <li><a href="/pricing" aria-current={mark('pricing')}>Pricing</a></li>
-            <Drop id="about-menu" label="About Us" link="/about" mark={mark('about') ?? (current === 'blog' ? 'true' : undefined)} open small>
-              <a href="/about"><b>About us</b><span>Who we are and how we drive</span></a>
+            <Drop id="about-menu" label="Our Story" link="/about" mark={mark('about') ?? (current === 'blog' ? 'true' : undefined)} open small>
+              {/* <a href="/about"><b>About Us</b><span>Who we are and how we drive</span></a> */}
               <a href="/blog"><b>Blog</b><span>Tips and guides for group trips</span></a>
             </Drop>
             <li><a href={href(anchors, 'faq')}>FAQ</a></li>

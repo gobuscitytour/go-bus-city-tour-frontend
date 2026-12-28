@@ -28,7 +28,7 @@ localhost and nothing answers there, the site still builds but content sections 
 
 | Route | File | Data |
 |---|---|---|
-| `/` | `app/page.tsx` | settings, featured services (`?featured=true`), all services (quote form list), trip options, areas + counties, reviews, FAQs |
+| `/` | `app/page.tsx` | settings, services (the first 4 as cards, all in the quote form list), trip options, areas + counties, reviews, FAQs |
 | `/services` | `app/services/page.tsx` | settings, all services |
 | `/services/[slug]` | `app/services/[slug]/page.tsx` | one service (static params from `/services`), settings, services |
 | `/about` | `app/about/page.tsx` | settings, areas, reviews |

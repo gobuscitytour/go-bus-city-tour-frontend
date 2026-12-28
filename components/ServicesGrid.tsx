@@ -45,7 +45,7 @@ export function ServiceCard({ s, quote }: { s: Service; quote: string }) {
   );
 }
 
-/* Services grid. `home`: the featured services + "See all services"; `all`: every service, open. */
+/* Services grid. `home`: the first 4 services (admin order) + "See all services"; `all`: every service, open. */
 export default function ServicesGrid({ services, anchors, variant }: { services: Service[]; anchors: Anchors; variant: 'home' | 'all' }) {
   const quote = href(anchors, 'quote');
   const home = variant === 'home';
