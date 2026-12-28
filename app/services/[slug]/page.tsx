@@ -9,6 +9,7 @@ import { ServiceCard } from '@/components/ServicesGrid';
 import { BtnIc } from '@/components/icons';
 import { getService, getServices, getSettings } from '@/lib/api';
 import { business, crumbs, graph, pageMetadata } from '@/lib/seo';
+import { SERVICE_SEO } from '@/lib/service-seo';
 import { ANCHORS, SITE_URL, unsplash } from '@/lib/site';
 
 export const revalidate = 3600;
@@ -30,8 +31,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!s) return { title: 'Page Not Found', robots: 'noindex, follow' };
   return pageMetadata({
     path: `/services/${s.slug}`,
-    title: s.seo?.title || metaTitle(s.title),
-    description: s.seo?.description || `${s.summary} Charter bus service across Chicago and the suburbs. Free quotes.`,
+    title: s.seo?.title || SERVICE_SEO[s.slug]?.title || metaTitle(s.title),
+    description: s.seo?.description || SERVICE_SEO[s.slug]?.description || `${s.summary} Charter bus service across Chicago and the suburbs. Free quotes.`,
     image: unsplash(s.image.src, 1200, 80, '&h=630'),
     imageAlt: s.image.alt,
   });

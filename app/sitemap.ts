@@ -1,27 +1,25 @@
 import type { MetadataRoute } from 'next';
-import { getPosts, getServices } from '@/lib/api';
+import { getPosts, getPricing, getServices, getSettings } from '@/lib/api';
 import { SITE_URL, isoDay } from '@/lib/site';
 
 export const revalidate = 3600;
 
+/** Newest real change date of some documents, or undefined. */
+const newest = (docs: { updatedAt?: string }[]) => docs.map((d) => isoDay(d.updatedAt || '')).sort().pop() || undefined;
+
+/* Every published page, straight from the database: a service or post added, hidden or removed in the admin
+   changes here by itself. `lastModified` is always a real date (Google ignores sitemaps with made-up ones). */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [services, posts] = await Promise.all([getServices(), getPosts()]);
-  const latest = posts.reduce((d, p) => (isoDay(p.publishedAt) > d ? isoDay(p.publishedAt) : d), '');
-  const lastModified = latest || undefined;
-  const page = (path: string, priority: number, changeFrequency: 'weekly' | 'monthly') => ({
-    url: SITE_URL + path,
-    lastModified,
-    changeFrequency,
-    priority,
-  });
+  const [services, posts, pricing, settings] = await Promise.all([getServices(), getPosts(), getPricing(), getSettings()]);
+  const page = (path: string, lastModified?: string) => ({ url: SITE_URL + path, ...(lastModified ? { lastModified } : {}) });
   return [
-    page('/', 1.0, 'weekly'),
-    page('/services', 0.9, 'monthly'),
-    page('/pricing', 0.9, 'monthly'),
-    page('/contact', 0.7, 'monthly'),
-    page('/about', 0.7, 'monthly'),
-    page('/blog', 0.8, 'weekly'),
-    ...services.map((s) => ({ ...page(`/services/${s.slug}`, 0.8, 'monthly'), lastModified: isoDay(s.updatedAt || '') || lastModified })),
-    ...posts.map((p) => ({ ...page(`/blog/${p.slug}`, 0.7, 'monthly'), lastModified: isoDay(p.updatedAt || p.publishedAt) })),
+    page('/', newest([settings, ...services])),
+    page('/services', newest(services)),
+    page('/pricing', newest([settings, ...pricing])),
+    page('/about', newest([settings])),
+    page('/contact', newest([settings])),
+    page('/blog', newest(posts)),
+    ...services.map((s) => page(`/services/${s.slug}`, newest([s]))),
+    ...posts.map((p) => page(`/blog/${p.slug}`, isoDay(p.updatedAt || p.publishedAt))),
   ];
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import type { Faq, Settings } from './types';
+import type { Faq, Service, Settings } from './types';
 import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL, abs, fullTitle } from './site';
 
 /* Per-page metadata + JSON-LD, matching the static site's <head> (tools/build_pages.py). */
@@ -84,7 +84,8 @@ export const crumbs = (items: [string, string][]) => ({
 export const graph = (nodes: object[]) => ({ '@context': 'https://schema.org', '@graph': nodes });
 
 /** Home page graph: full LocalBusiness, WebSite and FAQPage (from the FAQ API). */
-export function homeGraph(s: Settings, faqs: Faq[], counties: string[], serviceNames: string[]) {
+export function homeGraph(s: Settings, faqs: Faq[], counties: string[], services: Service[]) {
+  const profiles = Object.values(s.social ?? {}).filter((u) => /^https?:/.test(u || ''));
   return graph([
     {
       ...business(s),
@@ -93,6 +94,7 @@ export function homeGraph(s: Settings, faqs: Faq[], counties: string[], serviceN
       image: 'https://images.unsplash.com/photo-1742234574058-56ed4c02fc35?auto=format&fit=crop&w=1200&q=80',
       email: s.email,
       priceRange: '$$',
+      ...(profiles.length ? { sameAs: profiles } : {}),
       areaServed: [
         { '@type': 'City', name: 'Chicago' },
         { '@type': 'Place', name: 'Chicagoland' },
@@ -103,7 +105,7 @@ export function homeGraph(s: Settings, faqs: Faq[], counties: string[], serviceN
       hasOfferCatalog: {
         '@type': 'OfferCatalog',
         name: 'Charter & private bus services',
-        itemListElement: serviceNames.map((name) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name } })),
+        itemListElement: services.map((x) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: x.title, url: `${SITE_URL}/services/${x.slug}` } })),
       },
     },
     {

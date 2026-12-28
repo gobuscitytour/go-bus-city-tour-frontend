@@ -21,7 +21,7 @@ export const metadata = pageMetadata({
   path: '/',
   absoluteTitle: 'Charter Bus Rental in Chicago | Go Bus City Travel',
   description:
-    "Charter bus and private coach rental in Chicago for corporate events, weddings, school trips, sports teams and O'Hare & Midway airport transfers. 25 to 56 passengers. Get a free quote.",
+    "Charter bus rental in Chicago for weddings, corporate events, school trips, sports teams and O'Hare & Midway transfers. 25 to 56 passengers. Free quote.",
   ogDescription:
     'Modern coaches and professional drivers for corporate teams, weddings, schools, sports and airport transfers across Chicago. Chicago City Tour launching April 2027.',
   twitterDescription: 'Charter and private bus service across Chicago, 25 to 56 passengers. Free quotes.',
@@ -41,7 +41,7 @@ export default async function HomePage() {
   ]);
   const a = ANCHORS.home;
   return (
-    <Shell settings={settings} anchors={a} current="home" image={HERO} jsonLd={homeGraph(settings, faqs, areas.counties, services.map((s) => s.title))}>
+    <Shell settings={settings} anchors={a} current="home" image={HERO} jsonLd={homeGraph(settings, faqs, areas.counties, services)}>
       <Hero settings={settings} />
       <ServiceStrip items={settings.serviceStrip} href="#quote" />
       <TripOptions trips={trips} anchors={a} />

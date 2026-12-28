@@ -39,7 +39,7 @@ export function EvCard(props: {
 export function ServiceCard({ s, quote }: { s: Service; quote: string }) {
   return (
     <EvCard img={s.image.src} alt={s.image.alt} focus={s.image.focus} tagline={s.tagline} cta={{ href: quote, label: 'Request a quote', service: s.serviceName }}>
-      <h3>{s.title}</h3>
+      <h3><a href={`/services/${s.slug}`}>{s.title}</a></h3>
       <p>{s.summary}</p>
     </EvCard>
   );

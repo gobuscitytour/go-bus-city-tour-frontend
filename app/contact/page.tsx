@@ -11,8 +11,8 @@ export const revalidate = 3600;
 
 export const metadata = pageMetadata({
   path: '/contact',
-  title: 'Contact Us',
-  description: 'Contact Go Bus City Travel: chat on WhatsApp, email us or send a message. Charter bus service across Chicago and the suburbs.',
+  title: 'Contact Us: Chicago Charter Bus',
+  description: 'Contact Go Bus City Travel: call, chat on WhatsApp, email us or send a message. Charter bus service across Chicago and the suburbs.',
 });
 
 const HERO = '/assets/img/hero-contact.jpg';
